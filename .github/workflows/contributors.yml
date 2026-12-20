@@ -19,11 +19,17 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           set -eu
           # Only the repository owner may author commits. Dependabot is the only bot allowed.
           allowed_emails='^(4430155\+Shelbyb@users\.noreply\.github\.com|Shelbyb@users\.noreply\.github\.com|shelby\.brayton@gmail\.com|49699333\+dependabot\[bot\]@users\.noreply\.github\.com)$'
           fail=0
+          # Commit metadata (author email) is self-declared, so also require the authenticated PR author.
+          pr_author="${PR_AUTHOR}"
+          if [ "$pr_author" != "Shelbyb" ] && [ "$pr_author" != "dependabot[bot]" ]; then
+            echo "::error::pull request opened by $pr_author, which is not an allowed contributor"; fail=1
+          fi
           for sha in $(git rev-list "$BASE..$HEAD"); do
             if git log -1 --format='%B' "$sha" | grep -iEq '^(co-authored-by|generated with).*(junie|claude|cursor|gemini|copilot|anthropic|openai|chatgpt|\bai\b)'; then
               echo "::error::$sha credits an AI tool as a contributor"; fail=1
