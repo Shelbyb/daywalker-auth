@@ -39,7 +39,7 @@ const indexKey = deriveIndexKey(oldKey);
 const base = { ...process.env, DATABASE_URL: url.toString(), VALKEY_URL: "redis://localhost:6379/7", MAIL_TRANSPORT: "dev" };
 const run = (file: string, env: Record<string, string>, ...args: string[]) => {
   try {
-    return { code: 0, out: execFileSync("npx", ["tsx", file, ...args], { env: { ...base, ...env } as NodeJS.ProcessEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
+    return { code: 0, out: execFileSync("npx", ["tsx", file, ...args], { env: { ...base, ...env } as NodeJS.ProcessEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 180_000 }) };
   } catch (e) {
     const err = e as { status?: number; stdout?: string; stderr?: string };
     return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
