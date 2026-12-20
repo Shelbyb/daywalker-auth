@@ -55,10 +55,15 @@ check("/status has a CSP and refuses framing", !!page.headers.get("content-secur
 check("/status is linked from the home page", (await fetch(`${AUTH}/`).then((x) => x.text())).includes('href="/status"'));
 
 // ---------- Degraded when the job runner stops beating ----------
-await cache().del("health:jobs:heartbeat");
-await sleep(5500);
-const stale = await health();
-const sb = JSON.parse(stale.text);
+// The live job loop beats every 15 s and can overwrite the deleted key inside our 5 s read window, so retry the window.
+let stale = await health();
+let sb = JSON.parse(stale.text);
+for (let i = 0; i < 5 && sb.components.jobs !== "degraded"; i++) {
+  await cache().del("health:jobs:heartbeat");
+  await sleep(5500);
+  stale = await health();
+  sb = JSON.parse(stale.text);
+}
 check("no heartbeat => jobs degraded, overall degraded, still HTTP 200", stale.r.status === 200 && sb.components.jobs === "degraded" && sb.status === "degraded" && sb.components.database === "ok", sb);
 const sp = await fetch(`${AUTH}/status`).then((x) => x.text());
 check("/status shows the degraded state", sp.includes("Some systems are degraded"));
