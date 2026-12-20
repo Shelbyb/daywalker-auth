@@ -1,0 +1,37 @@
+name: Contributors policy
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contributors:
+    name: Contributors policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject AI contributors and unapproved authors
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          # Only the repository owner may author commits. Dependabot is the only bot allowed.
+          allowed_emails='^(4430155\+Shelbyb@users\.noreply\.github\.com|Shelbyb@users\.noreply\.github\.com|shelby\.brayton@gmail\.com|49699333\+dependabot\[bot\]@users\.noreply\.github\.com)$'
+          fail=0
+          for sha in $(git rev-list "$BASE..$HEAD"); do
+            if git log -1 --format='%B' "$sha" | grep -iEq '^(co-authored-by|generated with).*(junie|claude|cursor|gemini|copilot|anthropic|openai|chatgpt|\bai\b)'; then
+              echo "::error::$sha credits an AI tool as a contributor"; fail=1
+            fi
+            email=$(git log -1 --format='%ae' "$sha")
+            author_name=$(git log -1 --format='%an' "$sha")
+            if ! printf '%s\n' "$email" | grep -Eq "$allowed_emails"; then
+              echo "::error::$sha is authored by $author_name <$email>, which is not an allowed contributor"; fail=1
+            fi
+          done
+          exit $fail
