@@ -70,11 +70,11 @@ jobs:
       - run: npm ci
       - name: PostgreSQL client tools (the backup drill needs pg_dump and pg_restore)
         run: |
-          if ! command -v pg_dump > /dev/null || ! command -v pg_restore > /dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client
-          fi
-          pg_dump --version
+          # Match the Postgres 16 server: a newer pg_dump emits settings (transaction_timeout) that 16 cannot restore.
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          /usr/lib/postgresql/16/bin/pg_dump --version
       - name: Generate a throwaway MASTER_KEY
         run: |
           key="$(openssl rand -base64 48)"
