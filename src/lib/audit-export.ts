@@ -140,7 +140,8 @@ export async function saveConfig(instanceId: string, input: ConfigInput, by: { t
 
 export async function removeConfig(instanceId: string, by: { type: "developer" | "api"; id?: string }) {
   const gone = await db().delete(schema.auditExportConfigs).where(eq(schema.auditExportConfigs.instanceId, instanceId)).returning({ id: schema.auditExportConfigs.instanceId });
-  if (gone.length) void record(instanceId, "audit_export.removed", { actor: by });
+  // Awaited so the removal is in the audit log before the caller returns.
+  if (gone.length) await record(instanceId, "audit_export.removed", { actor: by });
   return gone.length > 0;
 }
 
