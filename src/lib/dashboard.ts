@@ -119,9 +119,11 @@ async function accountIds(userId: string) {
  */
 export async function ownedInstance(userId: string, instanceId: string): Promise<Instance> {
   const ids = await accountIds(userId);
-  let [row] = ids.length
+  let [row]: (Instance | undefined)[] = ids.length
     ? await db().select().from(schema.instances).where(and(eq(schema.instances.id, instanceId), inArray(schema.instances.accountId, ids)))
     : [];
+  // The platform instance is never managed through an account membership; only platform admins may reach it (below).
+  if (row && row.id === platformInstanceId()) row = undefined;
   if (!row && typeof instanceId === "string" && instanceId.length <= 100) {
     const role = await platformRole(userId);
     const isPlatform = instanceId === platformInstanceId();
