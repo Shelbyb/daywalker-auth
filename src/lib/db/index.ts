@@ -10,6 +10,8 @@ const g = globalThis as unknown as { __db?: DB; __pg?: ReturnType<typeof postgre
 export function db(): DB {
   if (!g.__db) {
     const { DATABASE_URL, DATABASE_CA_CERT } = env();
+    // Direct connection to the primary: no connection pooler and no read replica. The pool here is the in-process
+    // postgres.js pool, capped at 10 per instance.
     // With a CA cert, verify the server certificate against it (postgres-js ssl option overrides sslmode in the URL).
     const ssl = DATABASE_CA_CERT ? { ca: DATABASE_CA_CERT.replace(/\\n/g, "\n"), rejectUnauthorized: true } : undefined;
     g.__pg = postgres(DATABASE_URL, { max: 10, ...(ssl ? { ssl } : {}) });

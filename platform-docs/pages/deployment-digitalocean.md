@@ -13,7 +13,7 @@ This guide takes you from nothing to a running auth service at `users.daywalker.
 
 ## 1. Create the databases
 
-1. In the DigitalOcean console choose **Create > Databases**, pick **PostgreSQL 16**, and create it in the same region as your app.
+1. In the DigitalOcean console choose **Create > Databases**, pick **PostgreSQL 18**, and create it in the same region as your app. Use a single-node cluster; there is no read replica or standby.
 2. Create a second database, **Valkey 8**, in the same region.
 3. Under each database's **Trusted sources**, add your app once it exists. Nothing else should be allowed.
 
@@ -82,8 +82,8 @@ Rate limits key on the client IP. App Platform appends the real client address t
 
 - The service is stateless: raise `instance_count` or enable autoscaling on a Professional plan.
 - Start with `basic-xxs` only for testing; password hashing is CPU and memory heavy, so use at least `basic-xs` in production.
-- Scale Postgres vertically first, and add a standby node for failover. Valkey loss is harmless.
-- Each instance opens up to 10 Postgres connections. Keep `instances x 10` under your plan's connection limit, or use a connection pool.
+- Postgres is a single node with no read replica, standby or connection pool. Scale it vertically. A failed node is recovered from a DigitalOcean backup into a new cluster, so keep backups enabled. Valkey loss is harmless.
+- The app connects directly to the primary (`${db.DATABASE_URL}`, not a pooled URL). Each instance opens up to 10 Postgres connections, so keep `instances x 10` under the cluster's `max_connections`.
 
 ## Security checklist
 

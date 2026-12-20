@@ -49,7 +49,7 @@ services:
         value: pk_live_aW5zXzk2aXl1OHQ2Y2Y2d3d5OGRjNGkzeWU
       - key: DATABASE_URL
         scope: RUN_TIME # not build time: the image build needs no credentials
-        value: ${db.DATABASE_URL}
+        value: ${db.DATABASE_URL} # direct primary connection; no connection pool, no read replica
       - key: DATABASE_CA_CERT
         scope: RUN_TIME
         value: ${db.CA_CERT}

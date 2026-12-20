@@ -6,6 +6,7 @@ This repository is maintained by its owner. No AI tool, assistant or agent may b
 
 ## Branches and merges
 
+- Every new branch starts from an up-to-date `main`: check out `main`, pull it, then create the branch. Never branch from another feature branch or from a stale local `main`.
 - Nobody commits directly to `main`, including the owner. `main` is changed only through a pull request.
 - Each pull request needs one approval. The owner may merge their own pull request as a bypass, but the review requirement still applies to everyone else and direct pushes stay blocked.
 - Force pushes and branch deletion of `main` are not allowed.
