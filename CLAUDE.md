@@ -6,6 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Daywalker Auth: a multi-tenant auth service (Next.js 16 App Router, Postgres via Drizzle, Valkey) plus an npm-workspace SDK (`packages/sdk`, published as `@daywalker/auth`) and an example app (`examples/nextjs`). Docs are Markdown in `content/docs`, rendered by the app at `/docs`. `README.md` has the feature list and security model; `NEXT_STEPS.md` has working notes on recent work and gotchas.
 
+## Branching
+
+Before creating any branch, `git checkout main && git pull`, then `git checkout -b <name>`. Do not branch from another feature branch or a stale `main`.
+
 ## Commands
 
 ```bash
