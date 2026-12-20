@@ -100,7 +100,11 @@ const b5 = new Browser();
 await b5.post("sign_in", { email, password });
 check("old backup codes stop working after regenerate", (await b5.post("sign_in/second_factor", { code: backup[3] })).body.error?.code === "invalid_code");
 check("disable requires a valid code", (await me.post("mfa/totp/disable", { code: "123456" })).body.error?.code === "invalid_code");
-check("disable with a valid code", (await me.post("mfa/totp/disable", { code: totpAt(secret, c0 - 1) })).body.enabled === false);
+// Pick a window the server has not seen yet (c0 and c0+1 are used above); the fixed c0-1 fell out of the ±1 window when a 30 s step rolled over mid-run.
+const usedSteps = new Set([c0, c0 + 1]);
+const nowStep = currentCounter();
+const freshStep = [nowStep, nowStep + 1, nowStep - 1].find((c) => !usedSteps.has(c))!;
+check("disable with a valid code", (await me.post("mfa/totp/disable", { code: totpAt(secret, freshStep) })).body.enabled === false);
 check("sign-in no longer asks for a second factor", (await new Browser().post("sign_in", { email, password })).body.status === "complete");
 
 // ---------- Admin reset ----------
