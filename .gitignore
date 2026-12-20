@@ -43,3 +43,7 @@ yarn-debug.log*
 yarn-error.log*
 .npm
 .eslintcache
+
+# AI tool configuration and local notes (not project files)
+.junie/
+.claude/settings.local.json

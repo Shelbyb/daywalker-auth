@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# Rejects commit messages that credit an AI tool or assistant as a contributor.
+# Enable once per clone:  git config core.hooksPath .githooks
+msg_file="$1"
+if grep -iEq '^(co-authored-by|generated with).*(junie|claude|cursor|gemini|copilot|anthropic|openai|chatgpt|\bai\b)' "$msg_file"; then
+  echo "commit-msg: AI tools cannot be listed as contributors in this repository." >&2
+  echo "Remove the Co-authored-by / 'Generated with' line and try again." >&2
+  exit 1
+fi
