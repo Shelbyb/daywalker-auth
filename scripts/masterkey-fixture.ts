@@ -72,3 +72,4 @@ if (mode === "populate") {
 await new Promise((r) => setTimeout(r, 1000));
 await closeDb();
 await closeCache();
+process.exit(0);
